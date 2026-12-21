@@ -1,7 +1,19 @@
+const express = require("express");
+const userRoutes = require("./routes/userRoutes");
+const productRoutes = require("./routes/productRoutes");
+const cartRoutes = require("./routes/cartRoutes");
 
-const express = require('express');
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+app.use("/users", userRoutes);
+app.use("/products", productRoutes);
+app.use("/cart", cartRoutes);
+
 app.listen(PORT, () => {
-console.log("Server is up and running on port 3000! Ready to handle requests.");
+  console.log(`Server is running on port ${PORT}`);
 });
+
+module.exports = app;
