@@ -3,14 +3,21 @@ const app = express();
 
 app.use(express.json());
 
-app.get('/products', (req, res) => res.send('Here is the list of all products.'));
-app.post('/products', (req, res) => res.send('A new product has been added.'));
-app.get('/categories', (req, res) => res.send('Here is the list of all categories.'));
-app.post('/categories', (req, res) => res.send('A new category has been created.'));
+// Dynamic route with a route parameter and a query parameter
+app.get('/welcome/:username', (req, res) => {
+  const username = req.params.username;  // from the URL path
+  const role = req.query.role;           // from ?role=...
 
-// Wildcard route must come LAST
+  res.send(`Welcome ${username}, your role is ${role}`);
+});
+
+// (Optional) keep your earlier routes here
+
+// Wildcard route must stay LAST
 app.use('*', (req, res) => {
   res.status(404).send('<h1>404 - Page Not Found</h1>');
 });
 
-app.listen(4000, () => console.log('Server running on port 4000'));
+app.listen(4000, () => {
+  console.log('Server running on port 4000');
+});
