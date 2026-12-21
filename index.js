@@ -1,30 +1,26 @@
-const express = require('express');
+const express = require("express");
+const studentRoutes = require("./studentRoutes");
+const courseRoutes = require("./courseRoutes");
+
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
-
-// Logging middleware: must be defined BEFORE the routes
-app.use((req, res, next) => {
-  console.log(`${req.method} request made to ${req.url}`);
-  next(); // pass control to the next handler
+// Home route
+app.get("/", (req, res) => {
+  res.send("Welcome to the Student & Course Portal API!");
 });
 
-app.get('/products', (req, res) => {
-  res.send('Here is the list of all products.');
+// Modular routers
+app.use("/students", studentRoutes);
+app.use("/courses", courseRoutes);
+
+// Custom 404 handler (must come after all other routes)
+app.use((req, res) => {
+  res.status(404).send("Page not found");
 });
 
-app.post('/products', (req, res) => {
-  res.send('A new product has been added.');
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
 });
 
-app.get('/categories', (req, res) => {
-  res.send('Here is the list of all categories.');
-});
-
-app.post('/categories', (req, res) => {
-  res.send('A new category has been created.');
-});
-
-app.listen(4000, () => {
-  console.log('Server running on port 4000');
-});
+module.exports = app;
