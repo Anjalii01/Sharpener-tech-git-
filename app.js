@@ -1,19 +1,31 @@
-// app.js
 const express = require("express");
-const productRoutes = require("./routes/productRoutes");
-const AppError = require("./utils/AppError");
-const errorHandler = require("./middleware/errorHandler");
+const { pool, initDatabase } = require("./config/db");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
+app.use("/users", userRoutes);
 
-app.use("/products", productRoutes);
-// Mount your user and cart routes here
+app.use((req, res) => res.status(404).json({ error: "Route not found" }));
 
-// Unknown routes
-app.use((req, res, next) => next(new AppError("Route not found", 404)));
+// Express 5 sends errors from async handlers here
+app.use((err, req, res, next) => {
+  if (err.code === "ER_DUP_ENTRY") {
+    return res.status(409).json({ error: "Email already exists" });
+  }
+  console.error(err.message);
+  const status = err.status || 500;
+  res.status(status).json({ error: status < 500 ? "Bad request" : "Internal server error" });
+});
 
-// Must be registered last
-app.use(errorHandler);
-
-app.listen(3000, () => console.log("Server running on port 3000"));
+initDatabase()
+  .then(() => {
+    const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    process.on("SIGINT", () => server.close(() => pool.end()));
+  })
+  .catch((err) => {
+    console.error("Database setup failed:", err.message);
+    process.exit(1);
+  });
